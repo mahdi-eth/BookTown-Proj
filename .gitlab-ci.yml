@@ -1,0 +1,36 @@
+stages:
+  - build
+  - provision
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
+
+build_image:
+  stage: build
+  image: docker:latest
+  services: [docker:dind]
+  before_script: [docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY]
+  script: [docker build -t $IMAGE_TAG ., docker push $IMAGE_TAG]
+
+provision_server:
+  stage: provision
+  image: {name: "hashicorp/terraform:light", entrypoint: [""]}
+  script:
+    - export TF_VAR_public_key="$SSH_PUBLIC_KEY"
+    - terraform init && terraform apply -auto-approve
+    - terraform output -raw instance_ip > server_ip.txt
+  artifacts: {paths: [server_ip.txt, terraform.tfstate]}
+
+deploy_container:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add openssh-client && mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > my_key.pem && chmod 600 my_key.pem
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+  script:
+    - export SERVER_IP=$(cat server_ip.txt)
+    - echo "Waiting for server setup..."; sleep 120
+    - ssh -i my_key.pem ubuntu@$SERVER_IP "sudo docker run -d -p 80:80 $IMAGE_TAG"
+  dependencies: [provision_server]
