@@ -1,29 +1,11 @@
 # BookTown
 
-BookTown is a fully functional website for purchasing books. It was created using HTML, CSS, Bootstrap, and vanila JavaScript. Users can browse through a variety of books, add them to their cart, and checkout securely. The website also includes a search function and user account management.
+An educational bookstore front end built with HTML, CSS, Bootstrap, and JavaScript. It includes a catalog, shopping cart, sign-up interface, and checkout UI for demonstrating a shopping flow.
 
-## The technologies used in the project:
+From the repository root, serve the files locally and open the home page.
 
-- HTML
-- CSS
-- Bootstrap
-- JavaScript
+```bash
+python -m http.server 8000
+```
 
-## The project includes the following features:
-
-- User authentication and authorization
-- Shopping cart
-- Order placement
-- Payment integration
-
-## Installation
-To run the BookTown Project locally, follow these steps:
-
-- Clone the repository
-- Open the index.html file in Home-Page folder in your preferred browser
-- Enjoy browsing and purchasing books!
-
-## Contributing
-We welcome contributions from anyone interested in improving the BookTown! To contribute, please fork the repository and submit a pull request with your changes.
-
-`This project is developed for educational purposes and is free to use and modify.`
+Open `http://localhost:8000/Home-Page/index.html`. Use sample data when exploring the sign-up and checkout screens.
